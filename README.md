@@ -265,8 +265,20 @@ file header, as it is part of its component, and not the type-aware rules, as th
 block extracted from a component. Components and layouts take PascalCase filenames (`BaseLayout.astro`). Under
 `src/pages/`, a filename is the route, so it is kebab-case, built from `[param]` and `[...rest]` segments, or both
 (`[lang]-[version].astro`). Underscore-prefixed files and directories there are left out of routing and named as
-components (`_ProductGrid.astro`). The plugin has no template layout rules, so ESLint does not indent Astro markup;
-type checking stays with `astro check`.
+components (`_ProductGrid.astro`). The plugin has no template layout rules, so ESLint does not indent Astro markup.
+
+Type checking stays with `astro check`, which needs `@astrojs/check` and `typescript` and reads the repository's
+`tsconfig.json`. List Astro's preset before the shared base, so Astro keeps its component settings and the shared
+strictness applies over them:
+
+```json
+{
+    "extends": [
+        "astro/tsconfigs/strict",
+        "@sinemacula/coding-standards/js/tsconfig.base.json"
+    ]
+}
+```
 
 Through Qlty, enable the eslint plugin on your `package.json`. Its sandbox installs only `eslint`, `jest` and
 `prettier` from that file by default, so widen the filter or the config's imports fail to resolve:

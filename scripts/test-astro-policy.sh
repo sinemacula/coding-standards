@@ -12,9 +12,10 @@ fixtures="${repository_root}/tests/astro-consumer/Fixtures"
 
 # TMPDIR is often unset; without a fallback mktemp targets the filesystem root.
 astro_consumer_dir="$(mktemp -d "${TMPDIR:-/tmp}/coding-standards-astro.XXXXXX")"
+typecheck_dir="$(mktemp -d "${TMPDIR:-/tmp}/coding-standards-astro-check.XXXXXX")"
 
 cleanup() {
-    rm -rf -- "${astro_consumer_dir}"
+    rm -rf -- "${astro_consumer_dir}" "${typecheck_dir}"
 }
 
 trap cleanup EXIT
@@ -32,9 +33,10 @@ documented() {
 
 documented_config="$(documented 'With the Astro layer, add its packages' '```toml')"
 documented_biome="$(documented 'Then create `.qlty/configs/biome.json`' '```json')"
+documented_tsconfig="$(documented 'Type checking stays with `astro check`' '```json')"
 
-if [[ -z ${documented_config} || -z ${documented_biome} ]]; then
-    echo "Expected the README to document the Qlty and Biome configs for an Astro consumer."
+if [[ -z ${documented_config} || -z ${documented_biome} || -z ${documented_tsconfig} ]]; then
+    echo "Expected the README to document the Qlty, Biome and tsconfig configs for an Astro consumer."
     exit 1
 fi
 
@@ -115,4 +117,25 @@ fi
 
 if [[ ${scan_output} == *"src/styles/modern.css"* ]]; then
     fail "Expected modern CSS to pass the shared Biome config."
+fi
+
+# The type check needs Astro itself, so it runs in a consumer of its own.
+mkdir -p "${typecheck_dir}/src/components"
+cp "${astro_consumer_dir}/${tarball}" "${typecheck_dir}/${tarball}"
+sed "s|__PACKAGE_TARBALL__|${tarball}|" "${fixtures}/typecheck.package.json.fixture" > "${typecheck_dir}/package.json"
+printf '%s\n' "${documented_tsconfig}" > "${typecheck_dir}/tsconfig.json"
+cp "${fixtures}/Unchecked.astro.fixture" "${typecheck_dir}/src/components/Unchecked.astro"
+
+cd "${typecheck_dir}"
+npm install --silent --no-audit --no-fund
+
+set +e
+scan_output="$(npx --no-install astro check 2>&1)"
+check_status=$?
+set -e
+
+# Astro's strict preset alone accepts an unchecked index; one error proves the
+# shared base applies over it and nothing else in the config breaks.
+if [[ ${check_status} -eq 0 || ${scan_output} != *"ts(2322)"* || ${scan_output} != *"- 1 error"* ]]; then
+    fail "Expected astro check to apply the shared strictness over Astro's preset."
 fi
