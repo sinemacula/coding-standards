@@ -20,6 +20,12 @@ file_patterns = ["tests/**"]
 plugins = ["eslint"]
 file_patterns = [".qlty/**"]
 
+# Handed the project's Biome config, Biome loads it as a nested config, fails to
+# resolve its relative extends, and drops every finding.
+[[exclude]]
+plugins = ["biome"]
+file_patterns = [".qlty/**"]
+
 # terraform init downloads third-party modules into .terraform.
 [[exclude]]
 plugins = ["terraform", "tflint"]
