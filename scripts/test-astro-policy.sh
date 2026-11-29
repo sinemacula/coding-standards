@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if ! command -v qlty >/dev/null 2>&1; then
+    echo "The Qlty CLI is required: https://docs.qlty.sh/cli/quickstart" >&2
+    exit 1
+fi
+
+repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fixtures="${repository_root}/tests/astro-consumer/Fixtures"
+
+# TMPDIR is often unset; without a fallback mktemp targets the filesystem root.
+astro_consumer_dir="$(mktemp -d "${TMPDIR:-/tmp}/coding-standards-astro.XXXXXX")"
+
+cleanup() {
+    rm -rf -- "${astro_consumer_dir}"
+}
+
+trap cleanup EXIT
+
+# The consumer's configs are the README's examples verbatim, so the docs cannot
+# drift from what this proves.
+documented() {
+    awk -v heading="$1" -v fence="$2" '
+        index($0, heading) == 1 { found = 1; next }
+        found && $0 == fence { inside = 1; next }
+        inside && /^```$/ { exit }
+        inside { print }
+    ' "${repository_root}/README.md"
+}
+
+documented_config="$(documented 'With the Astro layer, add its packages' '```toml')"
+documented_biome="$(documented 'Then create `.qlty/configs/biome.json`' '```json')"
+
+if [[ -z ${documented_config} || -z ${documented_biome} ]]; then
+    echo "Expected the README to document the Qlty and Biome configs for an Astro consumer."
+    exit 1
+fi
+
+mkdir -p "${astro_consumer_dir}/.qlty/configs" \
+    "${astro_consumer_dir}/src/components" \
+    "${astro_consumer_dir}/src/pages/products" \
+    "${astro_consumer_dir}/src/styles"
+sed "s|__SOURCE_DIRECTORY__|${repository_root}|g" \
+    "${repository_root}/tests/astro-consumer/qlty.toml.template" \
+    > "${astro_consumer_dir}/.qlty/qlty.toml"
+printf '\n%s\n' "${documented_config}" >> "${astro_consumer_dir}/.qlty/qlty.toml"
+
+# qlty keys its tool sandbox on the package file, so a content-addressed tarball
+# stops a local rerun from linting with a stale copy of this package.
+packed="$(cd "${repository_root}" && npm pack --silent --pack-destination "${astro_consumer_dir}")"
+tarball="coding-standards-$(shasum -a 256 "${astro_consumer_dir}/${packed}" | cut -c1-12).tgz"
+mv "${astro_consumer_dir}/${packed}" "${astro_consumer_dir}/${tarball}"
+
+sed "s|__PACKAGE_TARBALL__|${tarball}|" "${fixtures}/package.json.fixture" > "${astro_consumer_dir}/package.json"
+cp "${fixtures}/eslint.config.mjs.fixture" "${astro_consumer_dir}/.qlty/configs/eslint.config.mjs"
+printf '%s\n' "${documented_biome}" > "${astro_consumer_dir}/.qlty/configs/biome.json"
+cp "${fixtures}/ProductCard.astro.fixture" "${astro_consumer_dir}/src/components/ProductCard.astro"
+cp "${fixtures}/Logo.astro.fixture" "${astro_consumer_dir}/src/components/Logo.astro"
+cp "${fixtures}/route.astro.fixture" "${astro_consumer_dir}/src/pages/products/[code].astro"
+cp "${fixtures}/route.astro.fixture" "${astro_consumer_dir}/src/pages/AboutUs.astro"
+cp "${fixtures}/modern.css.fixture" "${astro_consumer_dir}/src/styles/modern.css"
+cp "${fixtures}/quotes.css.fixture" "${astro_consumer_dir}/src/styles/quotes.css"
+
+git -C "${astro_consumer_dir}" init --quiet --initial-branch=master
+
+cd "${astro_consumer_dir}"
+
+scan() {
+    set +e
+    scan_output="$(qlty check --all --no-cache --filter="$1" 2>&1)"
+    set -e
+}
+
+fail() {
+    echo "$1"
+    echo "${scan_output}"
+    exit 1
+}
+
+scan eslint
+
+for rule in jsx-a11y/alt-text no-conflict-set-directives; do
+    if [[ ${scan_output} != *"eslint:astro/${rule}"* ]]; then
+        fail "Expected the Astro layer to report astro/${rule}."
+    fi
+done
+
+if [[ ${scan_output} != *"src/pages/AboutUs.astro"* ]]; then
+    fail "Expected the Astro layer to reject a PascalCase page filename."
+fi
+
+for clean in src/components/ProductCard.astro "src/pages/products/[code].astro"; do
+    if [[ ${scan_output} == *"${clean}"* ]]; then
+        fail "Expected ${clean} to pass the Astro layer."
+    fi
+done
+
+scan biome
+
+if [[ ${scan_output} != *"src/styles/quotes.css"* ]]; then
+    fail "Expected Biome to require single-quoted CSS strings."
+fi
+
+if [[ ${scan_output} == *"src/styles/modern.css"* ]]; then
+    fail "Expected modern CSS to pass the shared Biome config."
+fi

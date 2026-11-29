@@ -172,6 +172,17 @@ Without Qlty, install the npm package and extend `@sinemacula/coding-standards/j
 project's `biome.json`. The shared config leaves Biome's VCS integration off, because Qlty formats a copy of each file
 outside the repository; a project that runs Biome directly can turn it on in its own `biome.json`.
 
+The shared config formats CSS with single-quoted strings, matching the JavaScript settings, and lints it with Biome's
+recommended rules, which accept modern CSS such as cascade layers, `@property` and scroll-driven animations.
+
+Qlty does not pass `.astro` files to Biome. Run directly, Biome reads only an Astro file's frontmatter, so the shared
+config turns off `noUnusedImports`, `noUnusedVariables`, `useConst` and `useImportType` there: they would report
+bindings that only the template uses. Biome's full support also formats and lints the template: set
+`html.experimentalFullSupportEnabled` and `html.formatter.enabled` in the project config, route `.astro` files to Biome
+the way the ESLint section below routes them to ESLint, and turn those four rules back on. It is experimental, applies
+to Vue and Svelte files as well, and leaves the body of an expression such as `{items.map(item => <li>{item}</li>)}`
+unformatted.
+
 ### ESLint (JavaScript / TypeScript)
 
 ESLint runs alongside Biome. Biome owns formatting and the syntactic lint; ESLint adds this package's custom
@@ -193,6 +204,8 @@ The package exposes three flat-config entry points:
   `tsconfig`; use it in place of the base layer where one exists.
 - `@sinemacula/coding-standards/js/eslint/vue` - the Vue single-file-component layer. It carries no base rules, so
   spread it after whichever layer the repository uses.
+- `@sinemacula/coding-standards/js/eslint/astro` - the Astro component and page layer. Like the Vue layer, it carries
+  no base rules.
 
 Create an `eslint.config.js` (or `.qlty/configs/eslint.config.mjs` when wired through Qlty) that spreads the layer
 you want. Without a `tsconfig`:
@@ -226,10 +239,32 @@ export default [...typeChecked, ...vue];
 
 The Vue layer registers the single-file-component parser, resolves `<script lang="ts">` through the TypeScript
 parser, and requires PascalCase component filenames (`UserCard.vue`). It also carries the template layout rules, set to
-a four-space indent, because Biome cannot format `.vue` markup. To match, the shared Biome config accepts PascalCase as
-well as kebab-case under any `components/` directory, so a component's tests and stories can share its name
-(`UserCard.test.ts`). Its identifier naming accepts consecutive capitals, so a component whose name opens with an
-acronym or a one-letter prefix (`UIButton`) is imported under that name.
+a four-space indent, because Biome formats `.vue` markup only under its experimental full support. To match, the
+shared Biome config accepts PascalCase as well as kebab-case under any `components/` directory, so a component's tests
+and stories can share its name (`UserCard.test.ts`). Its identifier naming accepts consecutive capitals, so a component
+whose name opens with an acronym or a one-letter prefix (`UIButton`) is imported under that name.
+
+Astro repositories need ESLint 10, which the Astro plugin requires. Add the Astro toolchain and spread the Astro layer
+after the existing one:
+
+```bash
+npm install --save-dev eslint-plugin-astro eslint-plugin-jsx-a11y-x eslint-plugin-check-file
+```
+
+```js
+import typeChecked from '@sinemacula/coding-standards/js/eslint/type-checked';
+import astro from '@sinemacula/coding-standards/js/eslint/astro';
+
+export default [...typeChecked, ...astro];
+```
+
+The Astro layer applies the plugin's recommended rules and its accessibility rules for Astro templates, which come from
+`eslint-plugin-jsx-a11y-x` because the original `eslint-plugin-jsx-a11y` does not support ESLint 10. It resolves the
+frontmatter and `<script>` blocks through the TypeScript parser. Components and layouts take PascalCase filenames
+(`BaseLayout.astro`). Under `src/pages/`, a filename is the route, so it is kebab-case, built from `[param]` and
+`[...rest]` segments, or both (`[lang]-[version].astro`). Underscore-prefixed files and directories there are left out
+of routing and named as components (`_ProductGrid.astro`). The plugin has no template layout rules, so ESLint does not
+indent Astro markup; type checking stays with `astro check`.
 
 Through Qlty, enable the eslint plugin on your `package.json`. Its sandbox installs only `eslint`, `jest` and
 `prettier` from that file by default, so widen the filter or the config's imports fail to resolve:
@@ -265,6 +300,24 @@ file_types = ["javascript", "typescript", "jsx", "tsx", "vue"]
 
 The routing stays with the Vue layer rather than the shared source, because ESLint cannot parse a `.vue` file without
 that layer's parser.
+
+With the Astro layer, add its packages to the filter and route `.astro` files to ESLint the same way:
+
+```toml
+[[plugin]]
+name = "eslint"
+package_file = "package.json"
+package_filters = [
+    "@sinemacula/coding-standards", "typescript-eslint", "@typescript-eslint", "eslint-plugin-jsdoc",
+    "yaml-eslint-parser", "eslint-plugin-astro", "eslint-plugin-jsx-a11y-x", "eslint-plugin-check-file",
+]
+
+[file_types.astro]
+globs = ["*.astro", "**/*.astro"]
+
+[plugins.definitions.eslint]
+file_types = ["javascript", "typescript", "jsx", "tsx", "astro"]
+```
 
 ### TypeScript (tsconfig)
 
@@ -442,8 +495,8 @@ A `.tflint.hcl` in a consuming repository replaces the shared policy. Raise a pu
 | `php/.php-cs-fixer.rules.php`             | PHP CS Fixer         | Shared rules array (PSR-12 base + org conventions)     |
 | `SineMacula/ruleset.xml`                  | PHPCS                | Auto-discovered coding standard (PSR-12 + exclusions)  |
 | `php/phpstan-base.neon`                   | PHPStan              | Base config (org-wide ignored errors + settings)       |
-| `js/biome.shared.json`                    | Biome                | JavaScript / TypeScript formatter + linter rules       |
-| `js/eslint/`                              | ESLint               | Structural, type-aware + Vue rules; runs with Biome    |
+| `js/biome.shared.json`                    | Biome                | JavaScript / TypeScript / CSS formatter + linter rules |
+| `js/eslint/`                              | ESLint               | Structural, type-aware, Vue + Astro; runs with Biome   |
 | `js/eslint/` (YAML block)                 | ESLint               | Comment width in `.yml` / `.yaml`; yamllint owns rest  |
 | `js/tsconfig.base.json`                   | TypeScript           | Shared strictness and module-resolution options        |
 | `markdown/.markdownlint.json`             | markdownlint         | Markdown linting rules                                 |
@@ -718,7 +771,7 @@ composer format              # format via qlty
 composer smells              # duplication / complexity smells via qlty
 npm run test:js              # Vitest suite for the ESLint rules
 npm run lint:js              # ESLint over this package's own rules
-bash scripts/test-<tool>-policy.sh  # exported policy integration tests (knip, shared, swift, terraform, trivy, vue, zizmor)
+bash scripts/test-<tool>-policy.sh  # exported policy integration tests (astro, knip, shared, swift, terraform, trivy, vue, zizmor)
 ```
 
 The Swift policy test needs macOS.

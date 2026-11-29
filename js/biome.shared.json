@@ -137,6 +137,11 @@
             "bracketSpacing": true
         }
     },
+    "css": {
+        "formatter": {
+            "quoteStyle": "single"
+        }
+    },
     "overrides": [
         {
             "includes": ["**/components/**"],
@@ -150,6 +155,21 @@
                                 "filenameCases": ["kebab-case", "PascalCase"]
                             }
                         }
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["**/*.astro"],
+            "linter": {
+                "rules": {
+                    "correctness": {
+                        "noUnusedImports": "off",
+                        "noUnusedVariables": "off"
+                    },
+                    "style": {
+                        "useConst": "off",
+                        "useImportType": "off"
                     }
                 }
             }

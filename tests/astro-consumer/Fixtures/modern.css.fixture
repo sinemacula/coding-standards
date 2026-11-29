@@ -1,0 +1,40 @@
+@layer reset, base;
+
+@property --accent-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@layer base {
+    .card {
+        container-type: inline-size;
+        color: light-dark(#111, #eee);
+        background: color-mix(in oklch, oklch(62% 0.19 255) 20%, transparent);
+
+        &:hover {
+            rotate: var(--accent-angle);
+        }
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.progress {
+    animation: reveal linear both;
+    animation-timeline: scroll(root block);
+}
+
+@starting-style {
+    .card {
+        opacity: 0;
+    }
+}
