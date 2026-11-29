@@ -12,6 +12,10 @@ export default [
     ...base,
     {
         files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
+        // A component's extracted <script> has no file for the project service
+        // to find, and the parse error it raises is dropped, leaving the script
+        // unlinted.
+        ignores: ['**/*.astro/*'],
         plugins: {
             '@sinemacula': plugin,
             '@typescript-eslint': tseslint.plugin,

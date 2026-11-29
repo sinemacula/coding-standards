@@ -1,6 +1,7 @@
 import pluginAstro from 'eslint-plugin-astro';
 import checkFile from 'eslint-plugin-check-file';
 import tseslint from 'typescript-eslint';
+import plugin from './plugin.js';
 
 const PAGES = '**/src/pages/**/*.astro';
 const UNROUTED = ['**/src/pages/**/_*.astro', '**/src/pages/**/_*/**'];
@@ -57,5 +58,16 @@ export default [
         // components kept beside the page that uses them.
         files: UNROUTED,
         rules: filenames(`?(_)${PASCAL_CASE}`),
+    },
+    {
+        // A <script> is part of its component, not a module with a header.
+        files: ['**/*.astro/*'],
+        plugins: {
+            '@sinemacula': plugin,
+        },
+        rules: {
+            '@sinemacula/require-copyright': 'off',
+            '@sinemacula/require-file-description': 'off',
+        },
     },
 ];

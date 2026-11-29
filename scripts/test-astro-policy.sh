@@ -55,6 +55,7 @@ mv "${astro_consumer_dir}/${packed}" "${astro_consumer_dir}/${tarball}"
 
 sed "s|__PACKAGE_TARBALL__|${tarball}|" "${fixtures}/package.json.fixture" > "${astro_consumer_dir}/package.json"
 cp "${fixtures}/eslint.config.mjs.fixture" "${astro_consumer_dir}/.qlty/configs/eslint.config.mjs"
+cp "${fixtures}/tsconfig.json.fixture" "${astro_consumer_dir}/tsconfig.json"
 printf '%s\n' "${documented_biome}" > "${astro_consumer_dir}/.qlty/configs/biome.json"
 cp "${fixtures}/ProductCard.astro.fixture" "${astro_consumer_dir}/src/components/ProductCard.astro"
 cp "${fixtures}/Logo.astro.fixture" "${astro_consumer_dir}/src/components/Logo.astro"
@@ -86,6 +87,15 @@ for rule in jsx-a11y/alt-text no-conflict-set-directives; do
         fail "Expected the Astro layer to report astro/${rule}."
     fi
 done
+
+# Under the type-aware layer, a component's script is linted, not dropped.
+if [[ ${scan_output} != *"eslint:curly"* ]]; then
+    fail "Expected the house rules to lint a component's script."
+fi
+
+if [[ ${scan_output} == *"eslint:@sinemacula/require-copyright"* ]]; then
+    fail "Expected a component's script to need no file header."
+fi
 
 if [[ ${scan_output} != *"src/pages/AboutUs.astro"* ]]; then
     fail "Expected the Astro layer to reject a PascalCase page filename."

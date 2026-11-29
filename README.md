@@ -260,11 +260,13 @@ export default [...typeChecked, ...astro];
 
 The Astro layer applies the plugin's recommended rules and its accessibility rules for Astro templates, which come from
 `eslint-plugin-jsx-a11y-x` because the original `eslint-plugin-jsx-a11y` does not support ESLint 10. It resolves the
-frontmatter and `<script>` blocks through the TypeScript parser. Components and layouts take PascalCase filenames
-(`BaseLayout.astro`). Under `src/pages/`, a filename is the route, so it is kebab-case, built from `[param]` and
-`[...rest]` segments, or both (`[lang]-[version].astro`). Underscore-prefixed files and directories there are left out
-of routing and named as components (`_ProductGrid.astro`). The plugin has no template layout rules, so ESLint does not
-indent Astro markup; type checking stays with `astro check`.
+frontmatter and `<script>` blocks through the TypeScript parser. A `<script>` block takes the base rules except the
+file header, as it is part of its component, and not the type-aware rules, as the TypeScript project cannot see a
+block extracted from a component. Components and layouts take PascalCase filenames (`BaseLayout.astro`). Under
+`src/pages/`, a filename is the route, so it is kebab-case, built from `[param]` and `[...rest]` segments, or both
+(`[lang]-[version].astro`). Underscore-prefixed files and directories there are left out of routing and named as
+components (`_ProductGrid.astro`). The plugin has no template layout rules, so ESLint does not indent Astro markup;
+type checking stays with `astro check`.
 
 Through Qlty, enable the eslint plugin on your `package.json`. Its sandbox installs only `eslint`, `jest` and
 `prettier` from that file by default, so widen the filter or the config's imports fail to resolve:

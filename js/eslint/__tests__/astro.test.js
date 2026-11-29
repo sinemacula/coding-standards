@@ -1,13 +1,16 @@
 /**
- * Tests for the Astro layer's filename conventions and template accessibility.
+ * Tests for the Astro layer's filenames, component scripts and template
+ * accessibility.
  *
  * @author      Ben Carey <bdmc@sinemacula.co.uk>
  * @copyright   2026 Sine Macula Limited
  */
 
-import { Linter } from 'eslint';
+import { ESLint, Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 import config from '../astro.js';
+import base from '../index.js';
+import typeChecked from '../type-checked.js';
 
 const linter = new Linter({ configType: 'flat' });
 
@@ -76,6 +79,19 @@ describe('page filenames', () => {
 
         for (const filename of ['src/pages/_product-grid.astro', 'src/pages/_components/product-grid.astro']) {
             expect(report(filename)).toContain('check-file/filename-naming-convention');
+        }
+    });
+});
+
+describe('component scripts', () => {
+    const SCRIPTED = '<p>Ready</p>\n<script>\n    const ready = true;\n    if (ready) console.log(ready);\n</script>\n';
+
+    it('apply the house rules, except the file header, under either layer', async () => {
+        for (const layer of [base, typeChecked]) {
+            const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: [...layer, ...config] });
+            const [result] = await eslint.lintText(SCRIPTED, { filePath: 'src/components/Status.astro' });
+
+            expect(result.messages.map(message => message.ruleId)).toEqual(['curly']);
         }
     });
 });

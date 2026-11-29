@@ -1,2 +1,8 @@
 <img src="/logo.svg" />
 <Fragment set:html="<b>Sine</b>" set:text="Macula" />
+
+<script>
+    const ready = document.readyState === 'complete';
+
+    if (ready) console.log(ready);
+</script>
