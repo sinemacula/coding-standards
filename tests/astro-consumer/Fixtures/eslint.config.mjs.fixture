@@ -1,0 +1,4 @@
+import typeChecked from '@sinemacula/coding-standards/js/eslint/type-checked';
+import astro from '@sinemacula/coding-standards/js/eslint/astro';
+
+export default [...typeChecked, ...astro];

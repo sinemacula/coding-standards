@@ -1,0 +1,10 @@
+---
+interface Props {
+    names: string[];
+}
+
+const { names } = Astro.props;
+const first: string = names[0];
+---
+
+<p>Hello {first}</p>

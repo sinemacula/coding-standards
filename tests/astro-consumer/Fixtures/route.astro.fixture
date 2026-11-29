@@ -1,0 +1,5 @@
+---
+const { code } = Astro.params;
+---
+
+<p>{code}</p>

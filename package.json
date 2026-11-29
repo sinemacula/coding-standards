@@ -13,6 +13,7 @@
         "url": "https://github.com/sinemacula/coding-standards/issues"
     },
     "keywords": [
+        "astro",
         "biome",
         "eslint",
         "swift",
@@ -43,6 +44,7 @@
     ],
     "exports": {
         "./js/eslint": "./js/eslint/index.js",
+        "./js/eslint/astro": "./js/eslint/astro.js",
         "./js/eslint/type-checked": "./js/eslint/type-checked.js",
         "./js/eslint/vue": "./js/eslint/vue.js",
         "./js/tsconfig.base.json": "./js/tsconfig.base.json",
@@ -56,9 +58,11 @@
         "@biomejs/biome": "2.5.6",
         "@typescript-eslint/rule-tester": "^8.0.0",
         "@typescript-eslint/utils": "^8.0.0",
-        "eslint": "^9.0.0",
+        "eslint": "^10.0.0",
+        "eslint-plugin-astro": "^3.0.0",
         "eslint-plugin-check-file": "^3.0.0",
         "eslint-plugin-jsdoc": "^63.0.13",
+        "eslint-plugin-jsx-a11y-x": "^0.2.0",
         "eslint-plugin-vue": "^10.0.0",
         "typescript": "^5.0.0",
         "typescript-eslint": "^8.0.0",
@@ -68,8 +72,10 @@
     },
     "peerDependencies": {
         "eslint": ">=9",
+        "eslint-plugin-astro": ">=3",
         "eslint-plugin-check-file": ">=3",
         "eslint-plugin-jsdoc": ">=48",
+        "eslint-plugin-jsx-a11y-x": ">=0.2",
         "eslint-plugin-vue": ">=10",
         "typescript": ">=4.8.4",
         "typescript-eslint": "^8",
@@ -80,10 +86,16 @@
         "eslint": {
             "optional": true
         },
+        "eslint-plugin-astro": {
+            "optional": true
+        },
         "eslint-plugin-check-file": {
             "optional": true
         },
         "eslint-plugin-jsdoc": {
+            "optional": true
+        },
+        "eslint-plugin-jsx-a11y-x": {
             "optional": true
         },
         "eslint-plugin-vue": {

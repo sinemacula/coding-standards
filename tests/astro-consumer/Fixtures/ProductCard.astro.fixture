@@ -1,0 +1,9 @@
+---
+import Badge from './Badge.astro';
+
+const { name } = Astro.props;
+---
+
+<article>
+    <Badge label={name} />
+</article>
