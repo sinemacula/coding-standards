@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 import plugin from './plugin.js';
 
 const PAGES = '**/src/pages/**/*.astro';
-const UNROUTED = ['**/src/pages/**/_*.astro', '**/src/pages/**/_*/**'];
+const UNROUTED = ['**/src/pages/**/_*.astro', '**/src/pages/**/_*/**/*.astro'];
 
 // Each hyphen-separated part of a route is a lowercase word or a [param] or
 // [...rest] segment, so `[lang]-[version]` is a valid route.

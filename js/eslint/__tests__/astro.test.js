@@ -94,6 +94,13 @@ describe('component scripts', () => {
             expect(result.messages.map(message => message.ruleId)).toEqual(['curly']);
         }
     });
+
+    it('lint beside pages without reaching the filename rules', async () => {
+        const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: [...base, ...config] });
+        const [result] = await eslint.lintText(SCRIPTED, { filePath: 'src/pages/_components/ProductGrid.astro' });
+
+        expect(result.messages.map(message => message.ruleId)).toEqual(['curly']);
+    });
 });
 
 describe('template accessibility', () => {
