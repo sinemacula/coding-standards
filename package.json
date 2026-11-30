@@ -114,6 +114,11 @@
             "optional": true
         }
     },
+    "overrides": {
+        "eslint-plugin-jsx-a11y-x": {
+            "minimatch": "^11.0.1"
+        }
+    },
     "publishConfig": {
         "access": "public",
         "registry": "https://registry.npmjs.org/"
