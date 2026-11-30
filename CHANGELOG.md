@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.32.0](https://github.com/sinemacula/coding-standards/compare/v1.31.3...v1.32.0) (2026-11-30)
+
+
+### Features
+
+* add an Astro layer and CSS settings for Astro repositories ([#223](https://github.com/sinemacula/coding-standards/issues/223)) ([9b59122](https://github.com/sinemacula/coding-standards/commit/9b59122122b78ccb5d8c31c0b7a85abd9ab8c33c))
+
+
+### Bug Fixes
+
+* **deps:** move the dev toolchain off the minimatch globparts advisory ([#225](https://github.com/sinemacula/coding-standards/issues/225)) ([abe5dd2](https://github.com/sinemacula/coding-standards/commit/abe5dd27c5843848b2e9daed856a9556ed224aff))
+
 ## [1.31.3](https://github.com/sinemacula/coding-standards/compare/v1.31.2...v1.31.3) (2026-11-23)
 
 
