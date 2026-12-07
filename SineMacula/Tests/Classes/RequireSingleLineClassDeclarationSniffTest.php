@@ -20,14 +20,14 @@ use SineMacula\Tests\AbstractSniffTestCase;
 final class RequireSingleLineClassDeclarationSniffTest extends AbstractSniffTestCase
 {
     /**
-     * Flags wrapped declarations that fit on one line, counting an empty
-     * body's braces, and leaves overflowing, commented and anonymous ones.
+     * Flags wrapped declarations that fit on one line, counting an empty body's
+     * braces, and leaves overflowing, commented and anonymous ones.
      *
      * @return void
      */
     public function testFlagsWrappedDeclarationsThatFit(): void
     {
-        $this->assertErrorsOnLines('RequireSingleLineClassDeclaration.inc', [5, 17, 63, 76, 80, 88, 102]);
+        $this->assertErrorsOnLines('RequireSingleLineClassDeclaration.inc', [5, 17, 63, 76, 80, 88, 110, 116]);
     }
 
     /**
@@ -37,25 +37,31 @@ final class RequireSingleLineClassDeclarationSniffTest extends AbstractSniffTest
      */
     public function testNamesTheStructureAndTheLimit(): void
     {
+        $message = static fn (string $kind): array => [
+            sprintf('The %s declaration fits within 180 characters, so it must be on one line.', $kind),
+        ];
+
         $this->assertErrorMessagesOnLines('RequireSingleLineClassDeclaration.inc', [
-            5   => ['The class declaration fits within 180 characters, so it must be on one line.'],
-            17  => ['The class declaration fits within 180 characters, so it must be on one line.'],
-            63  => ['The class declaration fits within 180 characters, so it must be on one line.'],
-            76  => ['The interface declaration fits within 180 characters, so it must be on one line.'],
-            80  => ['The enum declaration fits within 180 characters, so it must be on one line.'],
-            88  => ['The class declaration fits within 180 characters, so it must be on one line.'],
-            102 => ['The class declaration fits within 180 characters, so it must be on one line.'],
+            5   => $message('class'),
+            17  => $message('class'),
+            63  => $message('class'),
+            76  => $message('interface'),
+            80  => $message('enum'),
+            88  => $message('class'),
+            110 => $message('class'),
+            116 => $message('class'),
         ]);
     }
 
     /**
-     * The indentation counts toward the line.
+     * The line counts the indentation and the modifiers, and characters rather
+     * than bytes.
      *
      * @return void
      */
-    public function testCountsTheIndentation(): void
+    public function testMeasuresTheLineAsWritten(): void
     {
-        $this->assertErrorsOnLines('RequireSingleLineClassDeclarationIndent.inc', [4]);
+        $this->assertErrorsOnLines('RequireSingleLineClassDeclarationBoundary.inc', [4, 51]);
     }
 
     /**
@@ -66,6 +72,6 @@ final class RequireSingleLineClassDeclarationSniffTest extends AbstractSniffTest
     public function testCollapsesFlaggedDeclarations(): void
     {
         $this->assertFixes('RequireSingleLineClassDeclaration.inc');
-        $this->assertFixes('RequireSingleLineClassDeclarationIndent.inc');
+        $this->assertFixes('RequireSingleLineClassDeclarationBoundary.inc');
     }
 }

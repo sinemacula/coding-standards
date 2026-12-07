@@ -99,6 +99,20 @@ final class Commented implements
     public const int LIMIT = 1;
 }
 
+final class Trailing implements
+    Countable,
+    Stringable // Printed in logs.
+{
+    public const int LIMIT = 1;
+}
+
+final readonly
+class Split implements
+    Countable
+{
+    public const int LIMIT = 1;
+}
+
 final class Single implements
     Countable
 {

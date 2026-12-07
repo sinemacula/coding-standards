@@ -90,14 +90,22 @@ abstract class AbstractSniffTestCase extends TestCase
 
     /**
      * Assert that the sniff fixes the fixture to its `.fixed` companion,
-     * idempotently.
+     * idempotently, and changes nothing while only reporting.
      *
      * @param  string  $fixture
      * @return void
      */
     protected function assertFixes(string $fixture): void
     {
-        $fixed = $this->fix($this->process($fixture));
+        $file = $this->process($fixture);
+
+        static::assertStringEqualsFile(
+            $this->directory() . DIRECTORY_SEPARATOR . $fixture,
+            $file->fixer->getContents(),
+            'The sniff changed the file while only reporting.',
+        );
+
+        $fixed = $this->fix($file);
 
         static::assertSame(
             file_get_contents($this->directory() . DIRECTORY_SEPARATOR . $fixture . '.fixed'),

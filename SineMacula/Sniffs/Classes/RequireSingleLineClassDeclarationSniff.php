@@ -11,9 +11,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * Requires a class, interface or enum declaration to sit on one line while it
  * fits within the line limit.
  *
- * A declaration that would overflow wraps one parent or interface per line.
- * One that spans lines around a comment is left alone, since collapsing it
- * would swallow the code after the comment.
+ * A declaration that would overflow wraps one parent or interface per line. One
+ * that spans lines around a comment is left alone, since collapsing it would
+ * swallow the code after the comment.
  *
  * @author      Ben Carey <bdmc@sinemacula.co.uk>
  * @copyright   2026 Sine Macula Limited
@@ -59,21 +59,10 @@ final class RequireSingleLineClassDeclarationSniff implements Sniff
             return;
         }
 
-        $opener = $tokens[$stackPtr]['scope_opener'];
-        $start  = $this->declarationStart($phpcsFile, $stackPtr);
-        $end    = (int) $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
+        $start = $this->declarationStart($phpcsFile, $stackPtr);
+        $line  = $this->collapsedDeclaration($phpcsFile, $stackPtr, $start);
 
-        if ($tokens[$start]['line'] === $tokens[$end]['line'] || $phpcsFile->findNext(self::COMMENTS, $start, $end + 1) !== false) {
-            return;
-        }
-
-        $length = $tokens[$start]['column'] - 1 + mb_strlen($this->collapse($phpcsFile, $start, $end));
-
-        if ($phpcsFile->findNext(T_WHITESPACE, $opener + 1, null, true) === $tokens[$stackPtr]['scope_closer']) {
-            $length += strlen(self::EMPTY_BODY);
-        }
-
-        if ($length > $this->maxLineLength) {
+        if ($line === null) {
             return;
         }
 
@@ -81,12 +70,45 @@ final class RequireSingleLineClassDeclarationSniff implements Sniff
             'The %s declaration fits within %d characters, so it must be on one line.',
             $stackPtr,
             'RequiredSingleLine',
-            [strtolower($tokens[$stackPtr]['content']), $this->maxLineLength],
+            [$tokens[$stackPtr]['content'], $this->maxLineLength],
         );
 
-        if ($fix) {
-            $this->fix($phpcsFile, $start, $end);
+        if (!$fix) {
+            return;
         }
+
+        $this->collapse($phpcsFile, $start, $tokens[$stackPtr]['scope_opener'], $line);
+    }
+
+    /**
+     * The wrapped declaration collapsed onto one line, keeping the whitespace
+     * before its opening brace, or null when it is not wrapped, holds a
+     * comment, or would overflow the limit.
+     *
+     * @param  \PHP_CodeSniffer\Files\File  $phpcsFile
+     * @param  int  $stackPtr
+     * @param  int  $start
+     * @return string|null
+     */
+    private function collapsedDeclaration(File $phpcsFile, int $stackPtr, int $start): ?string
+    {
+        $tokens      = $phpcsFile->getTokens();
+        $opener      = $tokens[$stackPtr]['scope_opener'];
+        $source      = $phpcsFile->getTokensAsString($start, $opener - $start);
+        $declaration = rtrim($source);
+
+        if (!str_contains($declaration, "\n") || $phpcsFile->findNext(self::COMMENTS, $start, $opener) !== false) {
+            return null;
+        }
+
+        $line   = (string) preg_replace('/\s+/', ' ', $declaration);
+        $length = $tokens[$start]['column'] - 1 + mb_strlen($line);
+
+        if ($phpcsFile->findNext(T_WHITESPACE, $opener + 1, null, true) === $tokens[$stackPtr]['scope_closer']) {
+            $length += strlen(self::EMPTY_BODY);
+        }
+
+        return $length <= $this->maxLineLength ? $line . substr($source, strlen($declaration)) : null;
     }
 
     /**
@@ -104,66 +126,23 @@ final class RequireSingleLineClassDeclarationSniff implements Sniff
     }
 
     /**
-     * The declaration as it reads on one line.
+     * Replace the tokens before the opening brace with the collapsed line.
      *
      * @param  \PHP_CodeSniffer\Files\File  $phpcsFile
      * @param  int  $start
-     * @param  int  $end
-     * @return string
-     */
-    private function collapse(File $phpcsFile, int $start, int $end): string
-    {
-        $tokens = $phpcsFile->getTokens();
-        $line   = '';
-
-        for ($i = $start; $i <= $end; $i++) {
-            $line .= $tokens[$i]['code'] === T_WHITESPACE ? $this->spacing($phpcsFile, $i) : $tokens[$i]['content'];
-        }
-
-        return $line;
-    }
-
-    /**
-     * Collapse the declaration's whitespace onto one line.
-     *
-     * @param  \PHP_CodeSniffer\Files\File  $phpcsFile
-     * @param  int  $start
-     * @param  int  $end
+     * @param  int  $opener
+     * @param  string  $line
      * @return void
      */
-    private function fix(File $phpcsFile, int $start, int $end): void
+    private function collapse(File $phpcsFile, int $start, int $opener, string $line): void
     {
-        $tokens = $phpcsFile->getTokens();
-
         $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($start, $line);
 
-        for ($i = $start; $i <= $end; $i++) {
-            if ($tokens[$i]['code'] === T_WHITESPACE) {
-                $phpcsFile->fixer->replaceToken($i, $this->spacing($phpcsFile, $i));
-            }
+        for ($i = $start + 1; $i < $opener; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
         }
 
         $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * What a whitespace token becomes on one line: a single space opening its
-     * run, unless a comma follows, and nothing after that.
-     *
-     * @param  \PHP_CodeSniffer\Files\File  $phpcsFile
-     * @param  int  $ptr
-     * @return string
-     */
-    private function spacing(File $phpcsFile, int $ptr): string
-    {
-        $tokens = $phpcsFile->getTokens();
-
-        if ($tokens[$ptr - 1]['code'] === T_WHITESPACE) {
-            return '';
-        }
-
-        $next = $phpcsFile->findNext(T_WHITESPACE, $ptr + 1, null, true);
-
-        return $next !== false && $tokens[$next]['code'] === T_COMMA ? '' : ' ';
     }
 }
