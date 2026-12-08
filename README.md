@@ -538,6 +538,7 @@ The custom rules this package enforces on top of PSR-12. Bypass a deliberate exc
 | `SineMacula.Classes.RequireCombinedTraitImport`            | Traits must be imported in one `use` statement, not one per line.           |
 | `SineMacula.Classes.RequireFinalClass`                     | Concrete classes must be `final` or `abstract` (`@inheritable` opts out).   |
 | `SineMacula.Classes.RequireReadonlyPublicProperty`         | Public properties (declared or promoted) must be `readonly`.                |
+| `SineMacula.Classes.RequireSingleLineClassDeclaration`     | A class, interface or enum declaration stays on one line while it fits.     |
 | `SineMacula.Commenting.CommentLineLength`                  | Standalone comment prose wrapped to 80 chars; premature wraps also fixed.   |
 | `SineMacula.Commenting.ConsistentEnumCaseComments`         | Enum case docs are all-or-nothing within an enum.                           |
 | `SineMacula.Commenting.DisallowTagDescription`             | `@param` and `@throws` tags carry no description; autofixable.              |

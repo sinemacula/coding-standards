@@ -65,6 +65,34 @@ final class FormatterAgreementTest extends AbstractStandardTestCase
     }
 
     /**
+     * Both sides keep a declaration past the line limit one interface per line.
+     *
+     * @return void
+     */
+    public function testBothSidesKeepAnOverlongDeclarationWrapped(): void
+    {
+        $formatted = $this->format('FormatterAgreementLongClass.inc');
+
+        self::assertFileEquals(__DIR__ . '/FormatterAgreementLongClass.inc', $formatted);
+
+        $this->assertStandardReportsFor($formatted, []);
+    }
+
+    /**
+     * Both sides keep a declaration that fits on one line.
+     *
+     * @return void
+     */
+    public function testBothSidesKeepAFittingDeclarationOnOneLine(): void
+    {
+        $formatted = $this->format('FormatterAgreementShortClass.inc');
+
+        self::assertFileEquals(__DIR__ . '/FormatterAgreementShortClass.inc', $formatted);
+
+        $this->assertStandardReportsFor($formatted, []);
+    }
+
+    /**
      * The formatter keeps the bare tags the fixer writes, and the sniffs pass.
      *
      * @return void

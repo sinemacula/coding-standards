@@ -88,9 +88,9 @@ return [
     ],
     'class_definition' => [
         'inline_constructor_arguments'        => true,
-        'multi_line_extends_each_single_line' => false,
-        'single_item_single_line'             => true,
-        'single_line'                         => true,
+        'multi_line_extends_each_single_line' => true,
+        'single_item_single_line'             => false,
+        'single_line'                         => false,
         'space_before_parenthesis'            => true,
     ],
     'no_blank_lines_after_class_opening' => true,
