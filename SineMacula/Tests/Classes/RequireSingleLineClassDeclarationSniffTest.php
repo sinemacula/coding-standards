@@ -21,13 +21,14 @@ final class RequireSingleLineClassDeclarationSniffTest extends AbstractSniffTest
 {
     /**
      * Flags wrapped declarations that fit on one line, counting an empty body's
-     * braces, and leaves overflowing, commented and anonymous ones.
+     * braces and what trails them, and leaves overflowing, commented and
+     * anonymous ones.
      *
      * @return void
      */
     public function testFlagsWrappedDeclarationsThatFit(): void
     {
-        $this->assertErrorsOnLines('RequireSingleLineClassDeclaration.inc', [5, 17, 63, 76, 80, 88, 110, 116]);
+        $this->assertErrorsOnLines('RequireSingleLineClassDeclaration.inc', [5, 17, 63, 76, 80, 88, 110, 116, 137]);
     }
 
     /**
@@ -50,6 +51,7 @@ final class RequireSingleLineClassDeclarationSniffTest extends AbstractSniffTest
             88  => $message('class'),
             110 => $message('class'),
             116 => $message('class'),
+            137 => $message('class'),
         ]);
     }
 

@@ -133,3 +133,21 @@ $sized = new class implements
         return '';
     }
 };
+
+final class CommentFits implements
+    Contract01,
+    Contract02,
+    Contract03,
+    Contract04,
+    Contract05,
+    Contract06,
+    Cxxxxxxxxxxxxxxxxxxxxxxxxxx {} // Kept for the café importer it predates.
+
+final class CommentOverflows implements
+    Contract01,
+    Contract02,
+    Contract03,
+    Contract04,
+    Contract05,
+    Contract06,
+    Cxxxxxxxxxxxxxxxxxxxxxx {} // Kept for the café importer it predates.

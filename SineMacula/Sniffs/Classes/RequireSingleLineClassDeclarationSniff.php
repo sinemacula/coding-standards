@@ -105,10 +105,31 @@ final class RequireSingleLineClassDeclarationSniff implements Sniff
         $length = $tokens[$start]['column'] - 1 + mb_strlen($line);
 
         if ($phpcsFile->findNext(T_WHITESPACE, $opener + 1, null, true) === $tokens[$stackPtr]['scope_closer']) {
-            $length += strlen(self::EMPTY_BODY);
+            $length += strlen(self::EMPTY_BODY) + $this->trailingLength($phpcsFile, $stackPtr);
         }
 
         return $length <= $this->maxLineLength ? $line . substr($source, strlen($declaration)) : null;
+    }
+
+    /**
+     * The length of what follows the closing brace on its line, such as a
+     * trailing comment, which joins the declaration's line with an empty body.
+     *
+     * @param  \PHP_CodeSniffer\Files\File  $phpcsFile
+     * @param  int  $stackPtr
+     * @return int
+     */
+    private function trailingLength(File $phpcsFile, int $stackPtr): int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$stackPtr]['scope_closer'];
+        $last   = $closer;
+
+        while (isset($tokens[$last + 1]) && $tokens[$last + 1]['line'] === $tokens[$closer]['line']) {
+            $last++;
+        }
+
+        return mb_strlen(rtrim($phpcsFile->getTokensAsString($closer + 1, $last - $closer)));
     }
 
     /**
