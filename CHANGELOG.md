@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.32.1](https://github.com/sinemacula/coding-standards/compare/v1.32.0...v1.32.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** move the dev toolchain off the minimatch and cross-spawn advisories ([#228](https://github.com/sinemacula/coding-standards/issues/228)) ([0b703bc](https://github.com/sinemacula/coding-standards/commit/0b703bcb19854be2dda855e1be7f2d03adff0fde))
+* let a class declaration wrap once it would overflow the line limit ([#227](https://github.com/sinemacula/coding-standards/issues/227)) ([6c16157](https://github.com/sinemacula/coding-standards/commit/6c161574d673630f0a50ac6e23a930ad15edf9ca))
+
 ## [1.32.0](https://github.com/sinemacula/coding-standards/compare/v1.31.3...v1.32.0) (2026-11-30)
 
 
