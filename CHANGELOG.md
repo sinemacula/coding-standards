@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.33.0](https://github.com/sinemacula/coding-standards/compare/v1.32.1...v1.33.0) (2026-12-29)
+
+
+### Features
+
+* **phpcs:** require a blank line above a comment ([#231](https://github.com/sinemacula/coding-standards/issues/231)) ([641a0cf](https://github.com/sinemacula/coding-standards/commit/641a0cffe3577957bdd8bf00f05b9fd9043ec236))
+
 ## [1.32.1](https://github.com/sinemacula/coding-standards/compare/v1.32.0...v1.32.1) (2026-12-08)
 
 
