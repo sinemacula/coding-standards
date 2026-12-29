@@ -564,6 +564,7 @@ The custom rules this package enforces on top of PSR-12. Bypass a deliberate exc
 | `SineMacula.NamingConventions.ValidGlobalFunctionName`     | Global functions must be declared in `snake_case`.                          |
 | `SineMacula.Operators.DisallowCoalesceAfterConcat`         | No `??` after a bare concatenation, whose fallback can never run.           |
 | `SineMacula.TypeHints.RequireConstantType`                 | Class/interface/enum/trait constants must declare a native type.            |
+| `SineMacula.WhiteSpace.BlankLineBeforeComment`             | Blank line above a comment that follows code; autofixable.                  |
 | `SineMacula.WhiteSpace.PromotedConstructorSpacing`         | Blank line above each promoted-constructor parameter.                       |
 
 `DisallowTagDescription` exists because the function comment sniff and PHP CS Fixer disagree on a tag description's

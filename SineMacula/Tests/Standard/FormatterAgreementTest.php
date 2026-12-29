@@ -122,6 +122,20 @@ final class FormatterAgreementTest extends AbstractStandardTestCase
     }
 
     /**
+     * Both sides keep the blank line above a comment.
+     *
+     * @return void
+     */
+    public function testBothSidesKeepTheBlankLineAboveAComment(): void
+    {
+        $formatted = $this->format('FormatterAgreementComment.inc');
+
+        self::assertFileEquals(__DIR__ . '/FormatterAgreementComment.inc', $formatted);
+
+        $this->assertStandardReportsFor($formatted, []);
+    }
+
+    /**
      * The formatter keeps an assignment that a @var tag names.
      *
      * @return void
