@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.33.1](https://github.com/sinemacula/coding-standards/compare/v1.33.0...v1.33.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **zizmor:** check composite actions as well as workflows ([#234](https://github.com/sinemacula/coding-standards/issues/234)) ([da1a00e](https://github.com/sinemacula/coding-standards/commit/da1a00e51655143ecb486d93510bcd0b5e163639))
+
 ## [1.33.0](https://github.com/sinemacula/coding-standards/compare/v1.32.1...v1.33.0) (2026-12-29)
 
 
