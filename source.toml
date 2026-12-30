@@ -174,7 +174,12 @@ exported_config_paths = ["security/trivy.yaml"]
 # Earlier releases skip reusable workflow references, which qlty Cloud reports.
 [plugins.definitions.zizmor]
 exported_config_paths = ["security/zizmor.yml"]
+file_types = ["github-workflow", "github-action"]
 known_good_version = "1.32.0"
+
+# Composite actions, which Qlty's own zizmor definition leaves out.
+[file_types.github-action]
+globs = [".github/actions/**/action.yml", ".github/actions/**/action.yaml"]
 
 [plugins.definitions.editorconfig-checker]
 exported_config_paths = ["editorconfig/.editorconfig-checker.json"]
