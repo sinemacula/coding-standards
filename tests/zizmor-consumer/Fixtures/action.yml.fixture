@@ -1,0 +1,16 @@
+name: Audit fixture
+description: Exercises the shared policy on a composite action
+
+inputs:
+    title:
+        description: Text to print
+        required: true
+
+runs:
+    using: composite
+    steps:
+        -   uses: actions/checkout@v5
+        -   uses: sinemacula/example-action@v1
+        -   uses: example-vendor/example-action@v1
+        -   shell: bash
+            run: echo "${{ inputs.title }}"
